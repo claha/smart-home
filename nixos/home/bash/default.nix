@@ -7,7 +7,7 @@
 {
   age.secrets = {
     openrouter-api-key.file = ../../secrets/openrouter-api-key.age;
-    hyper-api-key.file = ../../secrets/hyper-api-key.age;
+    opencode-api-key.file = ../../secrets/opencode-api-key.age;
   };
 
   home.packages = with pkgs; [
@@ -33,8 +33,8 @@
       if [ -f ${config.age.secrets.openrouter-api-key.path} ]; then
         source ${config.age.secrets.openrouter-api-key.path}
       fi
-      if [ -f ${config.age.secrets.hyper-api-key.path} ]; then
-        source ${config.age.secrets.hyper-api-key.path}
+      if [ -f ${config.age.secrets.opencode-api-key.path} ]; then
+        source ${config.age.secrets.opencode-api-key.path}
       fi
       set +a
 

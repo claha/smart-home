@@ -13,7 +13,7 @@ in
 {
   age.secrets = {
     openrouter-api-key.file = ../../secrets/openrouter-api-key.age;
-    hyper-api-key.file = ../../secrets/hyper-api-key.age;
+    opencode-api-key.file = ../../secrets/opencode-api-key.age;
     opencode-web-password.file = ../../secrets/opencode-web-password.age;
   };
 
@@ -41,7 +41,7 @@ in
     Unit.After = [ "agenix.service" ];
     Service.EnvironmentFile = [
       "%t/agenix/openrouter-api-key"
-      "%t/agenix/hyper-api-key"
+      "%t/agenix/opencode-api-key"
       "%t/agenix/opencode-web-password"
     ];
   };
