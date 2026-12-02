@@ -26,13 +26,18 @@ in
       ];
 
       extraComponents = [
+        "backblaze_b2"
         "default_config"
         "google_translate"
         "homeassistant_hardware"
         "homeassistant_sky_connect"
         "ibeacon"
+        "kegtron"
         "met"
+        "oralb"
         "radio_browser"
+        "roborock"
+        "tibber"
         "usb"
         "zha"
       ];
