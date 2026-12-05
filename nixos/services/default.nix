@@ -16,6 +16,7 @@
     ./it-tools.nix
     ./jellyfin.nix
     ./karakeep.nix
+    ./logging.nix
     ./mealie.nix
     ./memos.nix
     ./minetest-server.nix

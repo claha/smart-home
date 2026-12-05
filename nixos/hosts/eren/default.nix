@@ -58,6 +58,7 @@
   };
 
   homelab = {
+    logging.enable = true;
     memos.enable = true;
     ollama.enable = true;
     open-webui.enable = false;
