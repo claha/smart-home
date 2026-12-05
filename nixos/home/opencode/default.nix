@@ -20,6 +20,28 @@ in
   programs.opencode = {
     enable = true;
     package = llmAgents.opencode2;
+    settings = {
+      model = "opencode-go/deepseek-v4.1-flash";
+      share = "disabled";
+      update = "disable";
+      permissions = [
+        {
+          action = "external_directory";
+          resource = "/tmp/*";
+          effect = "allow";
+        }
+        {
+          action = "read";
+          resource = "/tmp/*";
+          effect = "allow";
+        }
+        {
+          action = "edit";
+          resource = "/tmp/*";
+          effect = "allow";
+        }
+      ];
+    };
     web = {
       enable = true;
       extraArgs = [
