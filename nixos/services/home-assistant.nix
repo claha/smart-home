@@ -14,6 +14,8 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    networking.firewall.allowedUDPPorts = [ 1900 ];
+
     services.home-assistant = {
       enable = true;
       package = pkgs.unstable.home-assistant.overrideAttrs (old: {
@@ -26,7 +28,9 @@ in
       ];
 
       extraComponents = [
+        "androidtv_remote"
         "backblaze_b2"
+        "cast"
         "default_config"
         "google_translate"
         "homeassistant_hardware"
@@ -37,16 +41,24 @@ in
         "oralb"
         "radio_browser"
         "roborock"
+        "sonos"
         "tibber"
+        "upnp"
         "usb"
         "zha"
       ];
 
       openFirewall = true;
+      openFirewallForComponents = true;
 
       config = {
         default_config = { };
         automation = "!include automations.yaml";
+
+        sonos.media_player.hosts = [
+          "192.168.1.44"
+          "192.168.1.167"
+        ];
 
         logger = {
           default = "warning";
