@@ -22,20 +22,35 @@ in
     services.rsyslogd = {
       enable = true;
       extraConfig = ''
-        # Receive syslog from network devices (Ruckus APs, switches, etc.).
-        $ModLoad imudp
-        $UDPServerRun 514
-        $ModLoad imtcp
-        $InputTCPServerRun 514
+        # Remote syslog rule set. Keeping remote messages out of the
+        # default rules avoids duplicating them in /var/log/messages.
+        $RuleSet remote
+
+        # Known-harmless Ruckus noise: meshd complains about a controller
+        # connection when mesh is disabled. The R310 does not support mesh.
+        if $msg contains 'send_controller_config line: 96 Controller connecting error' then stop
 
         # One file per host and program:
         #   /var/log/remote/<hostname>/<program>.log
         $template RemoteLogs,"/var/log/remote/%HOSTNAME%/%PROGRAMNAME%.log"
+        # Ruckus writes the UTC hour but labels it +01:00. Use the receive
+        # time on this server instead, so all log lines match Eren.
+        $template RemoteFormat,"%timegenerated:::date-rfc3339% %HOSTNAME% %syslogtag%%msg%\n"
         $FileCreateMode 0644
         $DirCreateMode 0755
-
-        *.* ?RemoteLogs
+        *.* ?RemoteLogs;RemoteFormat
         & stop
+
+        # Local journal messages keep using the default rule set.
+        $RuleSet RSYSLOG_DefaultRuleset
+
+        # Receive syslog from network devices (Ruckus APs, switches, etc.).
+        $ModLoad imudp
+        $InputUDPServerBindRuleset remote
+        $UDPServerRun 514
+        $ModLoad imtcp
+        $InputTCPServerBindRuleset remote
+        $InputTCPServerRun 514
       '';
     };
 
