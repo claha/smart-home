@@ -104,10 +104,9 @@ in
 
         log = {
           level = "INFO";
-          filepath = "/var/lib/traefik/traefik.log";
         };
 
-        accessLog.filePath = "/var/lib/traefik/access.log";
+        accessLog.filePath = { };
 
         entryPoints = {
           web = {
