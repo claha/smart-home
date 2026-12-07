@@ -42,6 +42,21 @@
     package = pkgs.unstable.hyprland;
   };
 
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    config = {
+      common.default = [
+        "hyprland"
+        "gtk"
+      ];
+      hyprland.default = [
+        "hyprland"
+        "gtk"
+      ];
+    };
+  };
+
   # Sound
   services.pulseaudio.enable = false;
   security.rtkit.enable = true;
