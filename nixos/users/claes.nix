@@ -7,6 +7,7 @@
       "dialout"
       "input"
       "docker"
+      "kvm"
     ];
     hashedPasswordFile = config.age.secrets.user-claes-password.path;
   };
