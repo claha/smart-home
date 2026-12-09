@@ -32,8 +32,8 @@ in
         upstreams = {
           groups = {
             default = [
-              "1.1.1.1"
-              "1.0.0.1"
+              "https://1.1.1.1/dns-query"
+              "https://1.0.0.1/dns-query"
             ];
           };
         };
