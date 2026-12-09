@@ -28,6 +28,7 @@
 
   homelab = {
     audiobookshelf.enable = true;
+    blocky.enable = true;
     homepage.enable = true;
     music-assistant.enable = true;
     jellyfin = {
