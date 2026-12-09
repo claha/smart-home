@@ -1,0 +1,7 @@
+---
+substitutions:
+  node_name: esp32-living-room
+  friendly_name: Living Room
+
+packages:
+  base: !include base.yaml

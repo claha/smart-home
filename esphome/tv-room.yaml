@@ -1,0 +1,7 @@
+---
+substitutions:
+  node_name: esp32-tv-room
+  friendly_name: TV Room
+
+packages:
+  base: !include base.yaml

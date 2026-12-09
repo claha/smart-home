@@ -1,0 +1,7 @@
+---
+substitutions:
+  node_name: esp32-closet
+  friendly_name: Closet
+
+packages:
+  base: !include base.yaml

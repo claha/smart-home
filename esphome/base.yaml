@@ -1,0 +1,129 @@
+---
+# Shared configuration for every ESP32-WROOM-32 room node.
+#
+# Each node file pulls this in with:
+#
+#   packages:
+#     base: !include base.yaml
+#
+# and only overrides the substitutions below. Everything here is deliberately
+# generic: a node is a BLE proxy plus network/health telemetry, and real
+# sensors (temperature, PIR, relays, ...) get appended per node later.
+
+substitutions:
+  node_name: esp32-node
+  friendly_name: ESP32 Node
+
+esphome:
+  name: ${node_name}
+  friendly_name: ${friendly_name}
+  comment: "ESP32-WROOM-32: BLE proxy + WiFi/network telemetry"
+  project:
+    name: claes.room-node
+    version: "1.0"
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+  level: DEBUG
+  baud_rate: 115200
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    # No explicit key: ESPHome reuses the API encryption key for OTA.
+    encryption:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # Less latency and better BLE coexistence than the default power save.
+  power_save_mode: none
+  ap:
+    ssid: "${node_name} fallback"
+    password: !secret fallback_password
+
+captive_portal:
+
+# --- BLE proxy -------------------------------------------------------------
+# Extends Bluetooth coverage for Home Assistant. With three of these spread
+# around the house, HA sees BLE advertisements from everywhere and can rank
+# them per room (see the presence notes at the bottom).
+esp32_ble_tracker:
+  scan_parameters:
+    # BLE and WiFi share the radio. A 100% duty-cycle scan starves WiFi, so
+    # stay under ~600ms per window (this is ESPHome's recommended balance).
+    interval: 320ms
+    window: 300ms
+    active: true
+
+debug:
+  update_interval: 60s
+
+bluetooth_proxy:
+  active: true
+
+# --- Health / network telemetry -------------------------------------------
+# Gives each area its own WiFi quality, uptime and reachability signals, so
+# "is this room's signal bad?" becomes visible in HA history.
+sensor:
+  - platform: wifi_signal
+    name: WiFi Signal
+    update_interval: 60s
+    entity_category: diagnostic
+  - platform: internal_temperature
+    name: Chip Temperature
+    update_interval: 60s
+    entity_category: diagnostic
+  - platform: uptime
+    name: Uptime
+    update_interval: 60s
+    entity_category: diagnostic
+  - platform: debug
+    free:
+      name: Free Heap
+      entity_category: diagnostic
+
+text_sensor:
+  - platform: version
+    name: Firmware
+    entity_category: diagnostic
+  - platform: wifi_info
+    ip_address:
+      name: IP Address
+      entity_category: diagnostic
+    ssid:
+      name: SSID
+      entity_category: diagnostic
+    bssid:
+      name: BSSID
+      entity_category: diagnostic
+
+binary_sensor:
+  - platform: status
+    name: Status
+    entity_category: diagnostic
+
+button:
+  - platform: restart
+    name: Restart
+    entity_category: diagnostic
+
+# --- Presence tracking (add once you pick devices to follow) ---------------
+# Every node can report how strongly it hears a given BLE device. HA (or a
+# template sensor) then picks the node with the strongest RSSI as the room.
+# Rotating addresses (iOS/Android) need the device's IRK instead of a MAC:
+#
+#   sensor:
+#     - platform: ble_rssi
+#       irk: !secret phone_irk
+#       name: Phone RSSI
+#     - platform: ble_presence
+#       irk: !secret phone_irk
+#       name: Phone Seen
