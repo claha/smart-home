@@ -38,13 +38,16 @@ in
         "ibeacon"
         "kegtron"
         "met"
+        "open_router"
         "oralb"
         "radio_browser"
         "roborock"
         "sonos"
+        "switchbot"
         "tibber"
         "upnp"
         "usb"
+        "wyoming"
         "zha"
       ];
 
