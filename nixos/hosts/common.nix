@@ -91,6 +91,10 @@
       enable = true;
       enableSSHSupport = true;
       pinentryPackage = pkgs.pinentry-curses;
+      settings = {
+        default-cache-ttl = 28800;
+        max-cache-ttl = 259200;
+      };
     };
 
     networking.firewall = {
