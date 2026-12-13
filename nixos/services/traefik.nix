@@ -23,6 +23,7 @@ let
   luffy = hostConfig.hosts.luffy.ip.lan;
   eren = hostConfig.hosts.eren.ip.lan;
   rpi4 = hostConfig.hosts.rpi4.ip.lan;
+  ichigo = hostConfig.hosts.ichigo.ip.lan;
 
   services = {
     beszel = "http://${naruto}:8090";
@@ -52,6 +53,7 @@ let
     opencode-luffy = "http://${luffy}:8199";
     opencode-eren = "http://${eren}:8199";
     opencode-naruto = "http://${naruto}:8199";
+    opencode-ichigo = "http://${ichigo}:8199";
   };
 
   servicesWithMiddleware = {

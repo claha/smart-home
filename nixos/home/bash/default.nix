@@ -51,7 +51,6 @@
     '';
     historyControl = [ "ignoredups" ];
     shellAliases = {
-      opencode = "opencode2";
       nix-shell-unstable = "nix-shell -I nixpkgs=channel:nixpkgs-unstable";
     };
   };

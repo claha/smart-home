@@ -16,6 +16,7 @@
     ./hex
     ./hokum
     ./neovim
+    ./opencode
     ./wezterm
     ./web-apps
   ];

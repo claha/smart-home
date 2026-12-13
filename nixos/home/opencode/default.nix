@@ -55,6 +55,16 @@ in
     };
   };
 
+  programs.bash.bashrcExtra = ''
+    if [ -f "$XDG_RUNTIME_DIR/agenix/opencode-web-password" ]; then
+      set -a
+      . "$XDG_RUNTIME_DIR/agenix/opencode-web-password"
+      set +a
+    fi
+  '';
+
+  programs.bash.shellAliases.opencode = "opencode2 --server http://127.0.0.1:${toString port}";
+
   # Declarative API keys for the web service. Upstream only accepts a
   # single web.environmentFile, so attach both decrypted secrets here.
   # %t is systemd's specifier for $XDG_RUNTIME_DIR, where agenix

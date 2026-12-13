@@ -76,7 +76,10 @@
   homelab = {
     docker.enable = true;
     ollama.enable = true;
+    opencode.enable = true;
   };
+
+  users.users.${homeUser}.linger = true;
 
   myServices.udev = {
     enable = true;
