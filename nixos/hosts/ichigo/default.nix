@@ -27,6 +27,12 @@
     powerOnBoot = true;
   };
 
+  services.upower = {
+    enable = true;
+    percentageLow = 25;
+    percentageCritical = 10;
+  };
+
   # Enable autlogin and hyprland
   services.greetd = {
     enable = true;

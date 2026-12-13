@@ -13,9 +13,8 @@ behaviour {
 
 tokens {
     radius 4
-    border 2
     fill "#00000080"
-    border "#e66100ff"
+    border 2 "#e66100ff"
 }
 
 modules {
@@ -24,4 +23,8 @@ modules {
     osd #false
     brightness #false
     bluetooth-notifications #false
+}
+
+rule app="poweralertd" body="*low*" {
+    timeout 30
 }
