@@ -88,7 +88,7 @@
     firefox
     google-chrome
     bitwarden-desktop
-    orca-slicer
+    pkgs.unstable.orca-slicer
   ];
 
   # Did you read the comment?
