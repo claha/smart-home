@@ -33,6 +33,13 @@
     percentageCritical = 10;
   };
 
+  # Keep running with the lid closed when an external display is connected.
+  # The Hyprland lid watcher turns the internal panel off in that case.
+  services.logind.settings.Login = {
+    HandleLidSwitch = "suspend";
+    HandleLidSwitchDocked = "ignore";
+  };
+
   # Enable autlogin and hyprland
   services.greetd = {
     enable = true;
