@@ -2,6 +2,7 @@
 {
   users.users.manager = {
     isNormalUser = true;
+    linger = true;
     hashedPasswordFile = config.age.secrets.user-manager-password.path;
     extraGroups = [
       "wheel"

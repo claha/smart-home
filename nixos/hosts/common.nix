@@ -3,9 +3,39 @@
   pkgs,
   lib,
   hostname,
+  hostConfig,
   ...
 }:
 
+let
+  smartdNotify = pkgs.writeShellScript "smartd-ntfy-notify" ''
+        set -u
+        cat >/dev/null
+
+        subject="''${SMARTD_SUBJECT:-SMART warning}"
+        device="''${SMARTD_DEVICESTRING:-unknown device}"
+        message="''${SMARTD_MESSAGE:-no details}"
+
+        body="**''${subject}** on ${hostname}
+
+    - Device: ''${device}
+    - Message: ''${message}"
+        title="SMART alert: ${hostname}"
+
+        send() {
+          ${pkgs.curl}/bin/curl -fsS -m 10 \
+            -H "Title: ''${title}" \
+            -H "Priority: high" \
+            -H "Tags: warning,floppy_disk" \
+            -H "Markdown: yes" \
+            --data-binary "''${body}" "$1"
+        }
+
+        send "https://ntfy.${config.homelab.domain}/agent" \
+          || send "http://${hostConfig.hosts.naruto.ip.lan}:2586/agent" \
+          || true
+  '';
+in
 {
   options.homelab.domain = lib.mkOption {
     type = lib.types.str;
@@ -113,6 +143,17 @@
     services.btrfs.autoScrub = lib.mkIf (config.fileSystems."/".fsType == "btrfs") {
       enable = true;
       interval = "weekly";
+    };
+
+    services.smartd = {
+      enable = true;
+      autodetect = true;
+      notifications.mail = {
+        enable = true;
+        sender = "smartd@${hostname}";
+        recipient = "root";
+        mailer = smartdNotify;
+      };
     };
   };
 }
