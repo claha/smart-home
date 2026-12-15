@@ -9,29 +9,33 @@ let
   cfg = config.homelab.wyoming;
 
   jarvisModel = pkgs.fetchurl {
-    url = "https://huggingface.co/datasets/praharshbhatt/jarvis-piper-checkpoints/resolve/main/onnx/en_GB-jarvis-medium.onnx";
-    hash = "sha256-CyIrQ8uIKqwlxOsbZIyA/YVd5CM1Hcd4wBEC5XjDpk0=";
+    url = "https://huggingface.co/jgkawell/jarvis/resolve/main/en/en_GB/jarvis/high/jarvis-high.onnx";
+    hash = "sha256-l5GHfZwJn6u/ML4oJeARRRw5s0MeIegehm9bZQfnKZM=";
   };
 
-  jarvisConfig = pkgs.fetchurl {
-    url = "https://huggingface.co/datasets/praharshbhatt/jarvis-piper-checkpoints/resolve/main/onnx/en_GB-jarvis-medium.onnx.json";
-    hash = "sha256-jhichuBVtnKjOAzGjhx0/oggaxsLXFsax5G1URkhvpA=";
+  jarvisConfigRaw = pkgs.fetchurl {
+    url = "https://huggingface.co/jgkawell/jarvis/resolve/main/en/en_GB/jarvis/high/jarvis-high.onnx.json";
+    hash = "sha256-0Lh3LYHB2i/N/XnpC/8Cf0bwQEUOHeuJtDqfaxlGxac=";
   };
 
-  jarvisVoice = pkgs.linkFarm "piper-voice-en_GB-jarvis-medium" [
+  jarvisConfig = pkgs.runCommand "en_GB-jarvis-high.onnx.json" { nativeBuildInputs = [ pkgs.jq ]; } ''
+    jq '.dataset = "en_GB-jarvis-high" | .language.code = "en-gb-x-rp"' ${jarvisConfigRaw} > $out
+  '';
+
+  jarvisVoice = pkgs.linkFarm "piper-voice-en_GB-jarvis-high" [
     {
-      name = "en_GB-jarvis-medium.onnx";
+      name = "en_GB-jarvis-high.onnx";
       path = jarvisModel;
     }
     {
-      name = "en_GB-jarvis-medium.onnx.json";
+      name = "en_GB-jarvis-high.onnx.json";
       path = jarvisConfig;
     }
   ];
 
   almaModel = pkgs.fetchurl {
-    url = "https://huggingface.co/rhasspy/piper-voices/resolve/main/sv/sv_SE/alma/medium/sv_SE-alma-medium.onnx";
-    hash = "sha256-91RV62r+sdueKQXVvX5BFa/NNxDg05m2pAmBdm0y/tw=";
+    url = "https://huggingface.co/yeagersthlm/piper-voice-sv-alma/resolve/main/sv_SE-alma-medium.onnx";
+    hash = "sha256-tL/s0i4wzyj1FO7qBsDaRAvhchQ1plLQVx7mWWPOj2U=";
   };
 
   almaConfig = pkgs.fetchurl {
@@ -39,20 +43,20 @@ let
     hash = "sha256-aSQ4CJL3aa+pL8ayj/kdVYaQ1/tOPvjL+CHO+tyPOP4=";
   };
 
-  almaVoice = pkgs.linkFarm "piper-voice-sv_SE-alma-medium" [
+  almaVoice = pkgs.linkFarm "piper-voice-alma" [
     {
-      name = "sv_SE-alma-medium.onnx";
+      name = "alma.onnx";
       path = almaModel;
     }
     {
-      name = "sv_SE-alma-medium.onnx.json";
+      name = "alma.onnx.json";
       path = almaConfig;
     }
   ];
 
   halModel = pkgs.fetchurl {
-    url = "https://huggingface.co/campwill/HAL-9000-Piper-TTS/resolve/main/hal.onnx";
-    hash = "sha256-DgjILcAnvHK4uDkySAFwniBejCAcyuFxuS43pmTZQ2E=";
+    url = "https://raw.githubusercontent.com/dividebysandwich/piper-voice-models/main/HAL9000-denoised/en_US-hal_6409-medium.onnx";
+    hash = "sha256-uWc8TKp46S7Axr4O2D/jr6bc3X+5lkuu54UwVTkRrGQ=";
   };
 
   halConfig = pkgs.fetchurl {
@@ -79,7 +83,7 @@ in
   config = lib.mkIf cfg.enable {
     services.wyoming.piper.servers."en" = {
       enable = true;
-      voice = "en_GB-jarvis-medium";
+      voice = "en_GB-jarvis-high";
       uri = "tcp://0.0.0.0:10200";
       extraArgs = [
         "--data-dir"
@@ -101,12 +105,15 @@ in
 
     services.wyoming.piper.servers."sv" = {
       enable = true;
-      voice = "sv_SE-alma-medium";
+      voice = "alma";
       uri = "tcp://0.0.0.0:10201";
       extraArgs = [
         "--data-dir"
         "${almaVoice}"
       ];
+      lengthScale = 0.9;
+      noiseScale = 0.8;
+      noiseWidth = 0.6;
     };
 
     services.wyoming.faster-whisper.servers."en" = {
