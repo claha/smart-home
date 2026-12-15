@@ -10,7 +10,7 @@
 let
   smartdNotify = pkgs.writeShellScript "smartd-ntfy-notify" ''
         set -u
-        cat >/dev/null
+        ${pkgs.coreutils}/bin/cat >/dev/null
 
         subject="''${SMARTD_SUBJECT:-SMART warning}"
         device="''${SMARTD_DEVICESTRING:-unknown device}"
@@ -23,7 +23,7 @@ let
         title="SMART alert: ${hostname}"
 
         send() {
-          ${pkgs.curl}/bin/curl -fsS -m 10 \
+          ${pkgs.curl}/bin/curl -fsS -m 10 -o /dev/null \
             -H "Title: ''${title}" \
             -H "Priority: high" \
             -H "Tags: warning,floppy_disk" \
@@ -148,6 +148,7 @@ in
     services.smartd = {
       enable = true;
       autodetect = true;
+      notifications.wall.enable = false;
       notifications.mail = {
         enable = true;
         sender = "smartd@${hostname}";
