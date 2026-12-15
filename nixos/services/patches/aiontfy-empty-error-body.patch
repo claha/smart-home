@@ -1,0 +1,32 @@
+Handle HTTP error responses with an empty or non-JSON body (for example
+self-hosted ntfy returning 401 with no body for /v1/version).
+
+--- a/src/aiontfy/ntfy.py
++++ b/src/aiontfy/ntfy.py
+@@ -8,7 +8,7 @@
+ from http import HTTPStatus
+ from typing import Any, Self
+ 
+-from aiohttp import BasicAuth, ClientError, ClientSession, WSMsgType
++from aiohttp import BasicAuth, ClientError, ClientSession, ContentTypeError, WSMsgType
+ from yarl import URL
+ 
+ from .exceptions import NtfyConnectionError, NtfyTimeoutError, raise_http_error
+@@ -86,7 +86,16 @@
+         try:
+             async with self._session.request(method, url, **kwargs) as r:
+                 if r.status >= HTTPStatus.BAD_REQUEST:
+-                    raise_http_error(**(await r.json()))
++                    try:
++                        error = await r.json()
++                    except ContentTypeError:
++                        error = {
++                            "code": r.status * 100 + 1,
++                            "http": r.status,
++                            "error": r.reason or "Request failed",
++                            "link": None,
++                        }
++                    raise_http_error(**error)
+                 return await r.text()
+         except TimeoutError as e:
+             raise NtfyTimeoutError from e

@@ -18,13 +18,37 @@ in
 
     services.home-assistant = {
       enable = true;
-      package = pkgs.unstable.home-assistant.overrideAttrs (old: {
-        doInstallCheck = false;
-      });
+      package =
+        (pkgs.unstable.home-assistant.override {
+          packageOverrides = self: super: {
+            aiontfy = super.aiontfy.overridePythonAttrs (old: {
+              patches = (old.patches or [ ]) ++ [
+                ./patches/aiontfy-empty-error-body.patch
+              ];
+            });
+          };
+        }).overrideAttrs
+          (old: {
+            doInstallCheck = false;
+          });
 
       extraPackages = ps: [
         ps.isal
         ps.zlib-ng
+        # Avanza Stock custom integration (manifest pins pyavanza==0.9.0)
+        (ps.buildPythonPackage rec {
+          pname = "pyavanza";
+          version = "0.9.0";
+          format = "wheel";
+
+          src = pkgs.fetchurl {
+            url = "https://files.pythonhosted.org/packages/9b/1c/4393c24deb29d973f9df03f5788da6666f5430116b60e9da0200dd6aa062/pyavanza-0.9.0-py3-none-any.whl";
+            hash = "sha256-c6ihoNj1m14fDKXP2981wHK8l5yHjnSXP2+6u8lSr1Q=";
+          };
+
+          propagatedBuildInputs = [ ps.aiohttp ];
+          doCheck = false;
+        })
       ];
 
       extraComponents = [
@@ -35,13 +59,16 @@ in
         "cast"
         "default_config"
         "device_tracker"
+        "downloader"
         "esphome"
+        "file"
         "google_translate"
         "homeassistant_hardware"
         "homeassistant_sky_connect"
         "ibeacon"
         "kegtron"
         "met"
+        "ntfy"
         "open_router"
         "oralb"
         "private_ble_device"
