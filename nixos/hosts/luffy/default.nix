@@ -39,6 +39,7 @@
     transmission.enable = true;
     traefik.enable = true;
     opencode.enable = true;
+    t3code.enable = true;
   };
 
   # Did you read the comment?

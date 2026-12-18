@@ -54,6 +54,10 @@ let
     opencode-eren = "http://${eren}:8199";
     opencode-naruto = "http://${naruto}:8199";
     opencode-ichigo = "http://${ichigo}:8199";
+
+    t3code-luffy = "http://${luffy}:3773";
+    t3code-eren = "http://${eren}:3773";
+    t3code-naruto = "http://${naruto}:3773";
   };
 
   servicesWithMiddleware = {

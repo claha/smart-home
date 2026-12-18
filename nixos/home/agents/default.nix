@@ -33,6 +33,7 @@ in
 
   home.packages = [
     llmAgents.opencode2
+    llmAgents.claude-code
     llmAgents.crush
     llmAgents.pi
     llmAgents.herdr

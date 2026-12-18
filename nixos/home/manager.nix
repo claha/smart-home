@@ -7,6 +7,7 @@
     ./development
     ./git
     ./opencode
+    ./t3code
   ];
 
   home.username = "manager";

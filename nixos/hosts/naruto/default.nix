@@ -72,6 +72,7 @@
     blocky.enable = true;
     home-assistant.enable = true;
     opencode.enable = true;
+    t3code.enable = true;
   };
 
   # Did you read the comment?

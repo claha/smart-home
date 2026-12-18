@@ -30,6 +30,7 @@
     ./restic-secrets.nix
     ./rustfs.nix
     ./ssh.nix
+    ./t3code.nix
     ./traefik.nix
     ./transmission.nix
     ./udev.nix
