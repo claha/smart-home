@@ -115,6 +115,8 @@ in
       inetutils
       tcpdump
       just
+      gh
+      forgejo-cli
     ];
 
     programs.gnupg.agent = {
