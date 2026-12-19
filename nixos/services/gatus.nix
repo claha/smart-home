@@ -11,38 +11,61 @@ let
   domain = config.homelab.domain;
   hosts = lib.filterAttrs (name: host: host.user != "claes") hostConfig.hosts;
 
-  tailscaleEndpoints = lib.mapAttrsToList (name: host: {
-    name = name;
-    group = "Tailscale";
-    url = "icmp://${host.ip.tailscale}";
-    interval = "5m";
-    conditions = [
-      "[CONNECTED] == true"
-    ];
-    alerts = [
-      {
-        type = "ntfy";
-      }
-    ];
-  }) hosts;
+  naruto = hostConfig.hosts.naruto.ip.lan;
+  luffy = hostConfig.hosts.luffy.ip.lan;
+  eren = hostConfig.hosts.eren.ip.lan;
 
-  lanEndpoints = lib.mapAttrsToList (name: host: {
-    name = name;
-    group = "LAN";
-    url = "icmp://${host.ip.lan}";
-    interval = "5m";
-    conditions = [
-      "[CONNECTED] == true"
-    ];
-    alerts = [
-      {
-        type = "ntfy";
-      }
-    ];
-  }) hosts;
+  # Servers that are monitored per host (services, sshd, agents, ...)
+  servers = {
+    inherit naruto luffy eren;
+  };
+
+  # Every endpoint alerts through ntfy
+  mkEndpoint = endpoint: endpoint // { alerts = [ { type = "ntfy"; } ]; };
+
+  # Plain "is the port open" check
+  mkTcpEndpoint =
+    {
+      name,
+      group,
+      host,
+      port,
+      interval ? "15m",
+    }:
+    mkEndpoint {
+      inherit name group interval;
+      url = "tcp://${host}:${toString port}";
+      conditions = [ "[CONNECTED] == true" ];
+    };
+
+  tailscaleEndpoints = lib.mapAttrsToList (
+    name: host:
+    mkEndpoint {
+      name = name;
+      group = "Tailscale";
+      url = "icmp://${host.ip.tailscale}";
+      interval = "5m";
+      conditions = [
+        "[CONNECTED] == true"
+      ];
+    }
+  ) hosts;
+
+  lanEndpoints = lib.mapAttrsToList (
+    name: host:
+    mkEndpoint {
+      name = name;
+      group = "LAN";
+      url = "icmp://${host.ip.lan}";
+      interval = "5m";
+      conditions = [
+        "[CONNECTED] == true"
+      ];
+    }
+  ) hosts;
 
   domainEndpoints = [
-    {
+    (mkEndpoint {
       name = domain;
       group = "Domain";
       url = "https://${domain}";
@@ -50,15 +73,10 @@ let
       conditions = [
         "[CERTIFICATE_EXPIRATION] > 240h"
       ];
-      alerts = [
-        {
-          type = "ntfy";
-        }
-      ];
-    }
+    })
   ];
 
-  serviceEndpoints = [
+  serviceEndpoints = map mkEndpoint [
     {
       name = "Audiobookshelf";
       group = "Service";
@@ -67,11 +85,6 @@ let
       conditions = [
         "[STATUS] == 200"
         "[BODY] == OK"
-      ];
-      alerts = [
-        {
-          type = "ntfy";
-        }
       ];
     }
     {
@@ -84,10 +97,16 @@ let
         "[BODY].lists.denylist.ads > 0"
         "[BODY].lists.denylist.malware > 0"
       ];
-      alerts = [
-        {
-          type = "ntfy";
-        }
+    }
+    {
+      name = "Blocky Blocklists (luffy)";
+      group = "Service";
+      url = "http://${luffy}:4000/api/stats";
+      interval = "30m";
+      conditions = [
+        "[STATUS] == 200"
+        "[BODY].lists.denylist.ads > 0"
+        "[BODY].lists.denylist.malware > 0"
       ];
     }
     {
@@ -99,11 +118,6 @@ let
         "[STATUS] == 200"
         "[BODY] == Healthy"
       ];
-      alerts = [
-        {
-          type = "ntfy";
-        }
-      ];
     }
     {
       name = "Immich";
@@ -113,11 +127,6 @@ let
       conditions = [
         "[STATUS] == 200"
         "[BODY].res == pong"
-      ];
-      alerts = [
-        {
-          type = "ntfy";
-        }
       ];
     }
     {
@@ -129,11 +138,6 @@ let
         "[STATUS] == 200"
         "[BODY].ready == true"
       ];
-      alerts = [
-        {
-          type = "ntfy";
-        }
-      ];
     }
     {
       name = "Pocket ID";
@@ -142,11 +146,6 @@ let
       interval = "15m";
       conditions = [
         "[STATUS] == 204"
-      ];
-      alerts = [
-        {
-          type = "ntfy";
-        }
       ];
     }
     {
@@ -158,11 +157,6 @@ let
         "[STATUS] == 200"
         "[BODY].code == 200"
       ];
-      alerts = [
-        {
-          type = "ntfy";
-        }
-      ];
     }
     {
       name = "Ntfy";
@@ -173,26 +167,6 @@ let
         "[STATUS] == 200"
         "[BODY].healthy == true"
       ];
-      alerts = [
-        {
-          type = "ntfy";
-        }
-      ];
-    }
-    {
-      name = "Open-WebUI";
-      group = "Service";
-      url = "https://open-webui.${domain}/health";
-      interval = "15m";
-      conditions = [
-        "[STATUS] == 200"
-        "[BODY].status == true"
-      ];
-      alerts = [
-        {
-          type = "ntfy";
-        }
-      ];
     }
     {
       name = "Memos";
@@ -201,11 +175,6 @@ let
       interval = "15m";
       conditions = [
         "[STATUS] == 200"
-      ];
-      alerts = [
-        {
-          type = "ntfy";
-        }
       ];
     }
     {
@@ -217,11 +186,6 @@ let
         "[STATUS] == 200"
         "[BODY].status == ok"
       ];
-      alerts = [
-        {
-          type = "ntfy";
-        }
-      ];
     }
     {
       name = "Vikunja";
@@ -230,11 +194,6 @@ let
       interval = "15m";
       conditions = [
         "[STATUS] == 200"
-      ];
-      alerts = [
-        {
-          type = "ntfy";
-        }
       ];
     }
     {
@@ -246,11 +205,6 @@ let
         "[STATUS] == 200"
         "[BODY].status == UP"
       ];
-      alerts = [
-        {
-          type = "ntfy";
-        }
-      ];
     }
     {
       # /api/ requires a token, so 401 means the API stack is up and enforcing auth
@@ -261,11 +215,6 @@ let
       conditions = [
         "[STATUS] == 401"
       ];
-      alerts = [
-        {
-          type = "ntfy";
-        }
-      ];
     }
     {
       name = "Homepage";
@@ -274,11 +223,6 @@ let
       interval = "15m";
       conditions = [
         "[STATUS] == 200"
-      ];
-      alerts = [
-        {
-          type = "ntfy";
-        }
       ];
     }
     {
@@ -289,11 +233,6 @@ let
       conditions = [
         "[STATUS] == 200"
       ];
-      alerts = [
-        {
-          type = "ntfy";
-        }
-      ];
     }
     {
       name = "Music-Assistant";
@@ -302,11 +241,6 @@ let
       interval = "15m";
       conditions = [
         "[STATUS] == 200"
-      ];
-      alerts = [
-        {
-          type = "ntfy";
-        }
       ];
     }
     {
@@ -317,28 +251,158 @@ let
       conditions = [
         "[STATUS] == 200"
       ];
-      alerts = [
-        {
-          type = "ntfy";
-        }
-      ];
     }
     {
       name = "Traefik";
       group = "Service";
-      url = "http://${hostConfig.hosts.luffy.ip.lan}:8083/ping";
+      url = "http://${luffy}:8083/ping";
       interval = "5m";
       conditions = [
         "[STATUS] == 200"
         "[BODY] == OK"
       ];
-      alerts = [
-        {
-          type = "ntfy";
-        }
+    }
+    {
+      name = "Forgejo";
+      group = "Service";
+      url = "https://forgejo.${domain}/api/healthz";
+      interval = "15m";
+      conditions = [
+        "[STATUS] == 200"
+        "[BODY].status == pass"
+      ];
+    }
+    {
+      name = "Bambuddy";
+      group = "Service";
+      url = "https://bambuddy.${domain}/health";
+      interval = "15m";
+      conditions = [
+        "[STATUS] == 200"
+        "[BODY].status == healthy"
+      ];
+    }
+    {
+      name = "Ollama";
+      group = "Service";
+      url = "http://${eren}:11434/";
+      interval = "15m";
+      conditions = [
+        "[STATUS] == 200"
+        "[BODY] == Ollama is running"
       ];
     }
   ];
+
+  # Resolve the homelab domain through each Blocky instance
+  dnsEndpoints = map mkEndpoint [
+    {
+      name = "Blocky (naruto)";
+      group = "DNS";
+      url = naruto;
+      interval = "5m";
+      dns = {
+        query-name = domain;
+        query-type = "A";
+      };
+      conditions = [ "[DNS_RCODE] == NOERROR" ];
+    }
+    {
+      name = "Blocky (luffy)";
+      group = "DNS";
+      url = luffy;
+      interval = "5m";
+      dns = {
+        query-name = domain;
+        query-type = "A";
+      };
+      conditions = [ "[DNS_RCODE] == NOERROR" ];
+    }
+  ];
+
+  # OpenCode and T3 Code web UIs, routed per host through Traefik
+  devToolEndpoints = lib.concatMap (
+    host:
+    map mkEndpoint [
+      {
+        name = "OpenCode (${host})";
+        group = "Dev Tools";
+        url = "https://opencode-${host}.${domain}/";
+        interval = "15m";
+        conditions = [ "[STATUS] == 200" ];
+      }
+      {
+        name = "T3 Code (${host})";
+        group = "Dev Tools";
+        url = "https://t3code-${host}.${domain}/";
+        interval = "15m";
+        conditions = [ "[STATUS] == 200" ];
+      }
+    ]
+  ) (lib.attrNames servers);
+
+  tcpEndpoints = map mkTcpEndpoint [
+    {
+      name = "Forgejo SSH";
+      group = "TCP";
+      host = eren;
+      port = 2222;
+    }
+    {
+      name = "Piper TTS (en)";
+      group = "TCP";
+      host = eren;
+      port = 10200;
+    }
+    {
+      name = "Piper TTS (sv)";
+      group = "TCP";
+      host = eren;
+      port = 10201;
+    }
+    {
+      name = "Piper TTS (hal)";
+      group = "TCP";
+      host = eren;
+      port = 10202;
+    }
+    {
+      name = "Whisper STT (en)";
+      group = "TCP";
+      host = eren;
+      port = 10300;
+    }
+    {
+      name = "openWakeWord";
+      group = "TCP";
+      host = eren;
+      port = 10400;
+    }
+    {
+      name = "rsyslog";
+      group = "TCP";
+      host = eren;
+      port = 514;
+    }
+  ];
+
+  # sshd and Beszel agent on every server
+  hostTcpEndpoints = lib.concatLists (
+    lib.mapAttrsToList (name: ip: [
+      (mkTcpEndpoint {
+        name = "SSH (${name})";
+        group = "TCP";
+        host = ip;
+        port = 22;
+      })
+      (mkTcpEndpoint {
+        name = "Beszel agent (${name})";
+        group = "TCP";
+        host = ip;
+        port = 45876;
+      })
+    ]) servers
+  );
 in
 {
   options.homelab.gatus = {
@@ -367,10 +431,20 @@ in
               failure-threshold = 3;
               success-threshold = 3;
               send-on-resolved = true;
+              # Re-send while an endpoint stays down; otherwise Gatus alerts only once per outage
+              minimum-reminder-interval = "24h";
             };
           };
         };
-        endpoints = tailscaleEndpoints ++ lanEndpoints ++ domainEndpoints ++ serviceEndpoints;
+        endpoints =
+          tailscaleEndpoints
+          ++ lanEndpoints
+          ++ domainEndpoints
+          ++ serviceEndpoints
+          ++ dnsEndpoints
+          ++ devToolEndpoints
+          ++ tcpEndpoints
+          ++ hostTcpEndpoints;
       };
     };
 

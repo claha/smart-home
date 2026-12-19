@@ -22,7 +22,6 @@ let
   naruto = hostConfig.hosts.naruto.ip.lan;
   luffy = hostConfig.hosts.luffy.ip.lan;
   eren = hostConfig.hosts.eren.ip.lan;
-  rpi4 = hostConfig.hosts.rpi4.ip.lan;
   ichigo = hostConfig.hosts.ichigo.ip.lan;
 
   services = {
