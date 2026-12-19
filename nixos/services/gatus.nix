@@ -207,13 +207,14 @@ let
       ];
     }
     {
-      # /api/ requires a token, so 401 means the API stack is up and enforcing auth
       name = "Home-Assistant";
       group = "Service";
       url = "https://home-assistant.${domain}/api/";
       interval = "15m";
+      headers.Authorization = "Bearer \${HOME_ASSISTANT_TOKEN}";
       conditions = [
-        "[STATUS] == 401"
+        "[STATUS] == 200"
+        "[BODY].message == API running."
       ];
     }
     {
@@ -412,6 +413,7 @@ in
   config = lib.mkIf cfg.enable {
     services.gatus = {
       enable = true;
+      environmentFile = config.age.secrets.home-assistant-token.path;
       openFirewall = true;
       settings = {
         storage = {

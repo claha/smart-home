@@ -119,7 +119,15 @@
               }
             ]
             ++ extraModules
-            ++ (if agenixSecrets != { } then agenixConfig agenixSecrets else [ ]);
+            ++ agenixConfig (
+              {
+                home-assistant-token = {
+                  file = ./secrets/home-assistant-token.age;
+                  owner = homeUser;
+                };
+              }
+              // agenixSecrets
+            );
         };
 
       forAllSystems = nixpkgs.lib.genAttrs [
