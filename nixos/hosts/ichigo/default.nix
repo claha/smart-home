@@ -40,6 +40,8 @@
     HandleLidSwitchDocked = "ignore";
   };
 
+  services.gnome.gnome-keyring.enable = true;
+
   # Enable autlogin and hyprland
   services.greetd = {
     enable = true;
