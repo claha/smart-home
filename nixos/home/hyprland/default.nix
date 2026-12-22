@@ -7,7 +7,7 @@
 }:
 let
   wallpaper = "${config.home.homeDirectory}/.local/share/brac.jpg";
-  dictationChord = "SUPER + R";
+  dictationChord = "code:66"; # Caps Lock
   powerMenuScript = pkgs.writeShellScript "hypr-power-menu" ''
     printf 'Lock\nLogout\nReboot\nShutdown' | ${pkgs.fuzzel}/bin/fuzzel --dmenu --width 50 --minimal-lines | while read -r choice; do
       case "$choice" in
