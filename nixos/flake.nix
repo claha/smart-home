@@ -206,6 +206,9 @@
             user-manager-password = {
               file = ./secrets/user-manager-password.age;
             };
+            gatus-push-token = {
+              file = ./secrets/gatus-push-token.age;
+            };
           };
         };
 

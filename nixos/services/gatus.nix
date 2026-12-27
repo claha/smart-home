@@ -83,6 +83,20 @@ let
       token = "\${GATUS_PUSH_TOKEN}";
       heartbeat.interval = "10m";
     })
+    {
+      name = "Audiobookshelf";
+      group = "Backup";
+      token = "\${GATUS_PUSH_TOKEN}";
+      heartbeat.interval = "26h";
+      alerts = [
+        {
+          type = "ntfy";
+          failure-threshold = 1;
+          success-threshold = 1;
+          send-on-resolved = true;
+        }
+      ];
+    }
   ];
 
   # Plain "is the port open" check
