@@ -81,7 +81,7 @@ let
       name = "Minetest";
       group = "Service";
       token = "\${GATUS_PUSH_TOKEN}";
-      heartbeat.interval = "10m";
+      heartbeat.interval = "90m";
     })
     {
       name = "Audiobookshelf";
@@ -549,7 +549,7 @@ in
     systemd.timers.gatus-minetest-probe = {
       wantedBy = [ "timers.target" ];
       timerConfig = {
-        OnCalendar = "*:0/5";
+        OnCalendar = "hourly";
       };
     };
   };
