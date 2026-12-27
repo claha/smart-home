@@ -28,6 +28,7 @@ in
   "restic-password.age".publicKeys = claes ++ naruto ++ luffy ++ eren;
   "opencode-web-password.age".publicKeys = claes ++ naruto ++ luffy ++ eren;
   "home-assistant-token.age".publicKeys = claes ++ naruto ++ luffy ++ eren;
+  "gatus-push-token.age".publicKeys = claes ++ naruto ++ luffy;
   "duckdns-token.age".publicKeys = claes ++ luffy;
   "user-claes-password.age".publicKeys = claes;
   "user-manager-password.age".publicKeys = claes ++ naruto ++ luffy ++ eren;

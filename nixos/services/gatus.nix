@@ -23,6 +23,68 @@ let
   # Every endpoint alerts through ntfy
   mkEndpoint = endpoint: endpoint // { alerts = [ { type = "ntfy"; } ]; };
 
+  # Gatus cannot speak the binary Luanti UDP protocol, so probe it locally and push
+  # the result as an external endpoint instead.
+  minetestProbe = pkgs.writeScript "gatus-minetest-probe" ''
+    #!${pkgs.perl}/bin/perl
+    use strict;
+    use warnings;
+    use IO::Socket::INET;
+
+    my $host = '${eren}';
+    my $port = 30000;
+    my $sock = IO::Socket::INET->new(
+      PeerAddr => $host,
+      PeerPort => $port,
+      Proto    => 'udp',
+      Timeout  => 3,
+    ) or exit 1;
+
+    # ORIGINAL packet with an empty payload makes the server assign a peer ID.
+    exit 1 unless $sock->send(pack('H*', '4f45740300000001'));
+    my $reply;
+    exit 1 unless defined $sock->recv($reply, 1024, 0);
+    exit 1 unless length($reply) >= 14;
+    exit 1 unless substr($reply, 0, 4) eq pack('H*', '4f457403');
+    exit 1 unless substr($reply, 4, 2) eq "\x00\x01";
+    exit 1 unless substr($reply, 7, 1) eq "\x03";
+    exit 1 unless substr($reply, 10, 1) eq "\x00";
+    exit 1 unless substr($reply, 11, 1) eq "\x01";
+
+    # Disconnect cleanly.
+    my $peerId = substr($reply, 12, 2);
+    $sock->send(pack('H*', '4f457403') . $peerId . "\x00\x00\x03");
+    exit 0;
+  '';
+
+  minetestPush = pkgs.writeShellScript "gatus-minetest-push" ''
+    set -u
+    if ${minetestProbe}; then
+      success=true
+      error=""
+    else
+      success=false
+      error="Minetest did not respond to a UDP probe"
+    fi
+
+    ${pkgs.curl}/bin/curl -fsS -m 10 -o /dev/null \
+      --request POST --get \
+      --header "Authorization: Bearer ''${GATUS_PUSH_TOKEN}" \
+      --data-urlencode "success=''${success}" \
+      --data-urlencode "error=''${error}" \
+      "http://127.0.0.1:8080/api/v1/endpoints/Service_Minetest/external" \
+      || true
+  '';
+
+  externalEndpoints = [
+    (mkEndpoint {
+      name = "Minetest";
+      group = "Service";
+      token = "\${GATUS_PUSH_TOKEN}";
+      heartbeat.interval = "10m";
+    })
+  ];
+
   # Plain "is the port open" check
   mkTcpEndpoint =
     {
@@ -447,9 +509,34 @@ in
           ++ devToolEndpoints
           ++ tcpEndpoints
           ++ hostTcpEndpoints;
+        external-endpoints = externalEndpoints;
       };
     };
 
-    systemd.services.gatus.serviceConfig.AmbientCapabilities = "CAP_NET_RAW";
+    systemd.services.gatus.serviceConfig = {
+      AmbientCapabilities = "CAP_NET_RAW";
+      EnvironmentFile = lib.mkAfter [ config.age.secrets.gatus-push-token.path ];
+    };
+
+    systemd.services.gatus-minetest-probe = {
+      description = "Push Minetest health to Gatus";
+      wants = [ "network-online.target" ];
+      after = [
+        "network-online.target"
+        "gatus.service"
+      ];
+      serviceConfig = {
+        Type = "oneshot";
+        EnvironmentFile = config.age.secrets.gatus-push-token.path;
+        ExecStart = minetestPush;
+      };
+    };
+
+    systemd.timers.gatus-minetest-probe = {
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnCalendar = "*:0/5";
+      };
+    };
   };
 }

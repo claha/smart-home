@@ -178,6 +178,9 @@
               owner = "karakeep";
               group = "karakeep";
             };
+            gatus-push-token = {
+              file = ./secrets/gatus-push-token.age;
+            };
             home-assistant = {
               file = ./secrets/home-assistant.age;
               owner = "hass";
