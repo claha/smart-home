@@ -20,7 +20,6 @@ in
   config = lib.mkIf cfg.enable {
     services.karakeep = {
       enable = true;
-      package = pkgs.unstable.karakeep;
       extraEnvironment = {
         CRAWLER_VIDEO_DOWNLOAD = "true";
         CRAWLER_VIDEO_DOWNLOAD_MAX_SIZE = "-1";

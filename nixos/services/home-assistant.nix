@@ -14,6 +14,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    networking.firewall.allowedTCPPorts = [ 8123 ];
     networking.firewall.allowedUDPPorts = [ 1900 ];
 
     services.home-assistant = {
@@ -25,6 +26,9 @@ in
               patches = (old.patches or [ ]) ++ [
                 ./patches/aiontfy-empty-error-body.patch
               ];
+            });
+            python-roborock = super.python-roborock.overridePythonAttrs (_: {
+              dontCheckRuntimeDeps = true;
             });
           };
         }).overrideAttrs
@@ -83,7 +87,6 @@ in
         "zha"
       ];
 
-      openFirewall = true;
       openFirewallForComponents = true;
 
       config = {

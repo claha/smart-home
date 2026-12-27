@@ -170,6 +170,7 @@ in
     ];
     file.".local/share/brac.jpg".source = ./brac.jpg;
     pointerCursor = {
+      enable = true;
       package = pkgs.bibata-cursors;
       name = "Bibata-Modern-Ice";
       size = 24;

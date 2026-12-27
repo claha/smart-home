@@ -19,7 +19,11 @@ in
   config = lib.mkIf cfg.enable {
     services.music-assistant = {
       enable = true;
-      package = pkgs.unstable.music-assistant;
+      package = pkgs.unstable.music-assistant.overrideAttrs (old: {
+        passthru = (old.passthru or { }) // {
+          providersBuiltins = old.passthru.builtinProviders;
+        };
+      });
       providers = [
         "builtin"
         "filesystem_local"
