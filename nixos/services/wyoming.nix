@@ -123,6 +123,7 @@ in
       language = "en";
       uri = "tcp://0.0.0.0:10300";
       device = "cpu";
+      initialPrompt = "Smart home voice commands for lights and switches in Living Room, Kitchen, Master Bedroom, Office, Bedroom Elliot, Bedroom Lea, TV Room, Laundry, and Closet. Turn on the lights. Turn off the lights.";
     };
 
     services.wyoming.openwakeword = {
