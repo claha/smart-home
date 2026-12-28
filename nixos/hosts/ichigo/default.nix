@@ -16,9 +16,11 @@
   boot.loader.efi.canTouchEfiVariables = true;
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  # Enable networking
-  networking.wireless.iwd = {
-    enable = true;
+  networking = {
+    useNetworkd = true;
+    wireless.iwd = {
+      enable = true;
+    };
   };
 
   # Enable bluetooth

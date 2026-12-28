@@ -23,6 +23,7 @@
 
   # Networking
   networking = {
+    useNetworkd = true;
     interfaces = {
       eno1 = {
         wakeOnLan.enable = true;
