@@ -52,7 +52,7 @@ in
 
         customDNS = {
           mapping = {
-            "${domain}" = "${luffy.ip.tailscale},${luffy.ip.lan}";
+            "${domain}" = "${luffy.ip.lan},${luffy.ip.tailscale}";
             # Forgejo's SSH server lives on eren; more specific entries win in
             # blocky, so this name bypasses the catch-all above.
             "git.${domain}" = "${eren.ip.lan},${eren.ip.tailscale}";
