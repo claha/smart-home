@@ -25,6 +25,7 @@
     ./ollama.nix
     ./opencode.nix
     ./open-webui.nix
+    ./pi-roam.nix
     ./pinchflat.nix
     ./pocket-id.nix
     ./restic-secrets.nix

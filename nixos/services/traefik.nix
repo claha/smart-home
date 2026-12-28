@@ -46,6 +46,7 @@ let
     open-webui = "http://${eren}:8080";
     rustfs = "http://${eren}:9000";
     bambuddy = "http://${eren}:8000";
+    pi-roam = "http://${eren}:${toString config.homelab.pi-roam.port}";
 
     home-assistant = "http://${naruto}:8123";
 

@@ -70,6 +70,7 @@
     forgejo.enable = true;
     opencode.enable = true;
     t3code.enable = true;
+    pi-roam.enable = true;
     bambuddy.enable = true;
   };
 

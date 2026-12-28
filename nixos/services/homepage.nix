@@ -210,6 +210,12 @@ in
               };
             }
             {
+              "Pi Roam" = {
+                href = "https://pi-roam.${domain}";
+                icon = "pi-coding-agent";
+              };
+            }
+            {
               "T3 Code (Luffy)" = {
                 href = "https://t3code-luffy.${domain}";
                 icon = "sh-t3-code";

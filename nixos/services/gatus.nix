@@ -360,6 +360,13 @@ let
       ];
     }
     {
+      name = "Pi Roam";
+      group = "Dev Tools";
+      url = "https://pi-roam.${domain}/";
+      interval = "15m";
+      conditions = [ "[STATUS] == 200" ];
+    }
+    {
       name = "Ollama";
       group = "Service";
       url = "http://${eren}:11434/";

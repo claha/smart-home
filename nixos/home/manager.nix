@@ -7,6 +7,7 @@
     ./development
     ./git
     ./opencode
+    ./pi-roam
     ./t3code
   ];
 
