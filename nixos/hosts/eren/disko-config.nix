@@ -121,7 +121,7 @@
 
       storage = {
         type = "disk";
-        device = "/dev/disk/by-id/ata-WDC_WD20EARX-00PASB0_WD-WMAZA5468980";
+        device = "/dev/disk/by-id/ata-WDC_WD10SPZX-08Z10_WD-WX41A59KEC0P";
         content = {
           type = "gpt";
           partitions = {
@@ -136,6 +136,7 @@
                     mountOptions = [
                       "compress=zstd"
                       "noatime"
+                      "nofail"
                     ];
                   };
                 };
