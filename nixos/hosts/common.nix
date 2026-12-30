@@ -75,6 +75,7 @@ in
     };
 
     networking.hostName = hostname;
+    services.resolved.settings.Resolve.ResolveUnicastSingleLabel = true;
 
     time.timeZone = "Europe/Stockholm";
     i18n.defaultLocale = "en_US.UTF-8";
