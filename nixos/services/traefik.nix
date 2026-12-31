@@ -41,6 +41,7 @@ let
     pinchflat = "http://${luffy}:8945";
 
     forgejo = "http://${eren}:8020";
+    hermes = "http://${eren}:${toString config.homelab.hermes-vm.webappPort}";
     immich = "http://${eren}:2283";
     memos = "http://${eren}:5230";
     open-webui = "http://${eren}:8080";

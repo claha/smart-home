@@ -10,6 +10,7 @@
     ./docker.nix
     ./forgejo.nix
     ./gatus.nix
+    ./hermes-vm.nix
     ./home-assistant.nix
     ./homepage.nix
     ./immich.nix

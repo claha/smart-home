@@ -68,6 +68,7 @@
     minetest-server.enable = true;
     rustfs.enable = true;
     forgejo.enable = true;
+    hermes-vm.enable = true;
     opencode.enable = true;
     t3code.enable = true;
     pi-roam.enable = true;
