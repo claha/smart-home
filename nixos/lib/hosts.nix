@@ -3,6 +3,7 @@
     naruto = {
       ip.lan = "192.168.1.49";
       ip.tailscale = "100.110.122.14";
+      ip.direct = "10.10.10.1";
       user = "manager";
     };
     luffy = {
@@ -13,6 +14,7 @@
     eren = {
       ip.lan = "192.168.1.228";
       ip.tailscale = "100.77.170.28";
+      ip.direct = "10.10.10.2";
       user = "manager";
     };
     ichigo = {

@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  hostConfig,
   ...
 }:
 
@@ -19,13 +20,22 @@
   # Networking
   systemd.services.NetworkManager-wait-online.enable = lib.mkForce false;
   networking = {
-    networkmanager.enable = true;
+    networkmanager = {
+      enable = true;
+      unmanaged = [ "enp2s0" ];
+    };
     interfaces = {
       enp1s0 = {
         wakeOnLan.enable = true;
       };
       enp2s0 = {
         wakeOnLan.enable = true;
+        ipv4.addresses = [
+          {
+            address = hostConfig.hosts.naruto.ip.direct;
+            prefixLength = 30;
+          }
+        ];
       };
     };
   };

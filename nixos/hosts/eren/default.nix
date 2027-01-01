@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  hostConfig,
   ...
 }:
 
@@ -30,9 +31,16 @@
       };
       ens2 = {
         wakeOnLan.enable = true;
+        ipv4.addresses = [
+          {
+            address = hostConfig.hosts.eren.ip.direct;
+            prefixLength = 30;
+          }
+        ];
       };
     };
   };
+  systemd.network.networks."40-ens2".linkConfig.RequiredForOnline = "no";
 
   services.snapper = {
     cleanupInterval = "1d";

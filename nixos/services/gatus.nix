@@ -140,6 +140,19 @@ let
     }
   ) hosts;
 
+  directEndpoints = lib.mapAttrsToList (
+    name: host:
+    mkEndpoint {
+      name = name;
+      group = "Direct";
+      url = "icmp://${host.ip.direct}";
+      interval = "5m";
+      conditions = [
+        "[CONNECTED] == true"
+      ];
+    }
+  ) (lib.filterAttrs (name: host: host.ip ? direct && name != config.networking.hostName) hosts);
+
   domainEndpoints = [
     (mkEndpoint {
       name = domain;
@@ -524,6 +537,7 @@ in
         endpoints =
           tailscaleEndpoints
           ++ lanEndpoints
+          ++ directEndpoints
           ++ domainEndpoints
           ++ serviceEndpoints
           ++ dnsEndpoints
