@@ -28,6 +28,30 @@ The MCP tool is your source of truth for:
 - Available services and packages
 - Correct attribute paths and syntax
 
+## Commit Messages
+
+Use Conventional Commits with a scope:
+
+```text
+<type>(<scope>): <description>
+```
+
+- `type`: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, or `ci`
+- `scope`: affected service, host, or subsystem (e.g. `beszel`, `gatus`,
+  `eren`, `hosts`, `nixos`, `deps`)
+- `description`: concise, lowercase, no trailing period
+
+Examples:
+
+```text
+feat(beszel): add additional drives
+fix(hosts): hostname resolution
+chore(deps): update pre-commit hook
+```
+
+Keep each commit focused on one change, and only stage files related to
+that change. Add a body when the reason for the change is not obvious.
+
 ## Workflow
 
 1. **Look up** the option/service using NixOS MCP
