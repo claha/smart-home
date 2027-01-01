@@ -42,6 +42,8 @@
     t3code.enable = true;
   };
 
+  services.beszel.agent.environment.EXTRA_FILESYSTEMS = "/media";
+
   # Did you read the comment?
   system.stateVersion = "24.05";
 }

@@ -75,6 +75,8 @@
     bambuddy.enable = true;
   };
 
+  services.beszel.agent.environment.EXTRA_FILESYSTEMS = "/data,/storage";
+
   # Did you read the comment?
   system.stateVersion = "25.05";
 }
